@@ -1,0 +1,19 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日報を書く</title><link rel="stylesheet" href="style.css"></head><body>
+<header><b>創作日報</b><nav><a href="index.html">日報</a><a href="write.html">日報を書く</a></nav></header>
+<main>
+<h1>日報を書く</h1>
+<details id="setup"><summary>保存先の設定（最初の1回だけ）</summary>
+<label for="repo">リポジトリ（ユーザー名/リポジトリ名）</label><input id="repo" placeholder="your-name/your-name.github.io">
+<label for="token">アクセストークン</label><input id="token" type="password" autocomplete="off">
+<p class="muted">トークンはこのブラウザの中にだけ保存され、サイトには公開されません。取得方法は README を見てください。</p>
+<button class="sub" id="saveSet" type="button">設定を保存</button></details>
+<label for="date">日付</label><input id="date" type="date">
+<div class="row"><div><label for="start">開始時刻</label><input id="start" type="time"></div><div><label for="end">終了時刻</label><input id="end" type="time"></div></div>
+<p class="muted" id="dur"></p>
+<label for="project">プロジェクト</label><input id="project" list="plist" placeholder="選ぶか、新しい名前を入力"><datalist id="plist"></datalist>
+<label for="content">今日やった創作作業</label><textarea id="content"></textarea>
+<label for="feeling">日常で感じたこと</label><textarea id="feeling"></textarea>
+<label for="image">画像（1枚）</label><input id="image" type="file" accept="image/*">
+<button id="go" type="button">保存して公開する</button><div id="msg" role="status"></div>
+</main><script src="write.js"></script></body></html>

@@ -1,0 +1,29 @@
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const hm=m=>`${Math.floor(m/60)}時間${String(m%60).padStart(2,"0")}分`;
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+(async()=>{
+  try{
+    const idx=await (await fetch("data/index.json",{cache:"no-cache"})).json();
+    const rs=(await Promise.all(idx.reports.map(f=>fetch("data/reports/"+f+".json",{cache:"no-cache"}).then(r=>r.json())))).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+    const sum=l=>l.reduce((s,r)=>s+r.minutes,0);
+    const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+    const wk=sum(rs.filter(r=>r.date>=ymd(mon))),mo=sum(rs.filter(r=>r.date.startsWith(ymd(now).slice(0,7))));
+    $("total").textContent=hm(sum(rs));
+    $("sub").textContent=`${rs.length}件の日報 · ${new Set(rs.map(r=>r.date)).size}日分`;
+    [["今週",hm(wk)],["今月",hm(mo)]].forEach(([k,v])=>{const d=el("div");d.append(el("span","muted",k),el("b","",v));$("stats").append(d)});
+    const bp={};rs.forEach(r=>bp[r.project]=(bp[r.project]||0)+r.minutes);
+    Object.entries(bp).sort((a,b)=>b[1]-a[1]).forEach(([p,m])=>{const tr=el("tr");tr.append(el("td","",p),el("td","",hm(m)));$("byProject").append(tr)});
+    rs.forEach(r=>{const e=el("div","entry");
+      e.append(el("div","meta",`${r.date}  ${r.start}〜${r.end}（${hm(r.minutes)}）`),el("h3","tag",r.project));
+      if(r.image){const i=el("img");i.src=r.image;i.alt=r.project+"の写真";i.loading="lazy";e.append(i)}
+      e.append(el("p","",r.content));
+      if(r.feeling)e.append(el("div","meta","日常で感じたこと"),el("p","",r.feeling));
+      $("entries").append(e)});
+    if(!rs.length)$("entries").append(el("p","muted","まだ日報がありません。「日報を書く」から最初の1件を書きましょう。"));
+    if(idx.summaries.length){$("summaries").textContent="";
+      for(const k of [...idx.summaries].sort().reverse()){
+        const s=await (await fetch("data/summaries/"+k+".json",{cache:"no-cache"})).json();
+        const d=el("details");d.append(el("summary","",s.title),el("p","",s.body));$("summaries").append(d)}}
+  }catch(e){$("total").textContent="読み込めません";$("sub").textContent="ローカルでは python -m http.server で開いてください。"}
+})();

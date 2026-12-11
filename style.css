@@ -21,3 +21,6 @@ textarea{min-height:8rem}.row{display:flex;gap:1rem}.row>*{flex:1}
 button{background:var(--accent);color:#0f141d;font-weight:700;border:0;cursor:pointer;margin-top:1.4rem}
 button.sub{background:var(--panel);color:var(--text);border:1px solid var(--line);margin-top:.6rem}
 #msg{margin-top:1rem;min-height:1.5rem}.err{color:#ff8a8a}.good{color:var(--ok)}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.1rem 0 .5rem;padding:.8rem 1rem;border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--panel)}
+.timer button{width:auto;margin:0}.timer button[hidden]{display:none}
+.badge{color:var(--warn)}

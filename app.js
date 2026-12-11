@@ -15,9 +15,9 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
     const bp={};rs.forEach(r=>bp[r.project]=(bp[r.project]||0)+r.minutes);
     Object.entries(bp).sort((a,b)=>b[1]-a[1]).forEach(([p,m])=>{const tr=el("tr");tr.append(el("td","",p),el("td","",hm(m)));$("byProject").append(tr)});
     rs.forEach(r=>{const e=el("div","entry");
-      e.append(el("div","meta",`${r.date}  ${r.start}〜${r.end}（${hm(r.minutes)}）`),el("h3","tag",r.project));
+      e.append(el("div","meta",`${r.date}  ${r.start}〜${r.end}（${hm(r.minutes)}）  ${r.source==="timer"?"ボタン記録":"手入力"}`),el("h3","tag",r.project));
       if(r.image){const i=el("img");i.src=r.image;i.alt=r.project+"の写真";i.loading="lazy";e.append(i)}
-      e.append(el("p","",r.content));
+      if(r.edited)e.append(el("div","meta badge",`修正済み（元：${r.edited.original.date} ${r.edited.original.start}〜${r.edited.original.end}）`));e.append(r.content?el("p","",r.content):el("p","muted","未記入（後で追記します）"));
       if(r.feeling)e.append(el("div","meta","日常で感じたこと"),el("p","",r.feeling));
       $("entries").append(e)});
     if(!rs.length)$("entries").append(el("p","muted","まだ日報がありません。「日報を書く」から最初の1件を書きましょう。"));

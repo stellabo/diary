@@ -1,33 +1,63 @@
 const $=id=>document.getElementById(id);
-const S={repo:localStorage.repo||(location.hostname.endsWith(".github.io")?location.hostname.replace(".github.io","")+"/"+location.hostname:""),token:localStorage.token||""};
+const clean=s=>(s||"").replace(/\s/g,"");
+const S={repo:clean(localStorage.repo)||(location.hostname.endsWith(".github.io")?location.hostname.replace(".github.io","")+"/"+location.hostname:""),token:clean(localStorage.token)};
 $("repo").value=S.repo;$("token").value=S.token;if(!S.token)$("setup").open=true;
-const now=new Date();$("date").value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+const p2=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),hm=d=>p2(d.getHours())+":"+p2(d.getMinutes());
+$("date").value=ymd(new Date());
+const say=(t,c)=>{$("msg").textContent=t;$("msg").className=c||""};
 const mins=()=>{const[a,b]=[$("start").value,$("end").value];if(!a||!b)return 0;const f=t=>+t.slice(0,2)*60+ +t.slice(3);let d=f(b)-f(a);if(d<=0)d+=1440;return d};
 const upd=()=>$("dur").textContent=mins()?`作業時間：${Math.floor(mins()/60)}時間${mins()%60}分`:"";
 $("start").oninput=$("end").oninput=upd;
-$("saveSet").onclick=()=>{localStorage.repo=S.repo=$("repo").value.trim();localStorage.token=S.token=$("token").value.trim();say("設定を保存しました。","good")};
-const say=(t,c)=>{$("msg").textContent=t;$("msg").className=c||""};
-const b64=s=>btoa(unescape(encodeURIComponent(s)));
-const gh=(p,o={})=>fetch(`https://api.github.com/repos/${S.repo}/contents/${p}`,{...o,headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json"}});
-async function put(path,b64c,msg,sha){const r=await gh(path,{method:"PUT",body:JSON.stringify({message:msg,content:b64c,sha})});if(!r.ok)throw new Error(`${path} を保存できません（${r.status}）。リポジトリ名とトークンを確認してください。`)}
+$("saveSet").onclick=()=>{localStorage.repo=S.repo=clean($("repo").value);localStorage.token=S.token=clean($("token").value);say("設定を保存しました。","good");init()};
+const b64=s=>btoa(unescape(encodeURIComponent(s))),unb64=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const need=()=>{if(!S.repo||!S.token)throw new Error("先に「保存先の設定」を入力し、「設定を保存」を押してください。")};
+const gh=(p,o={})=>fetch(`https://api.github.com/repos/${S.repo}/contents/${p}`,{...o,cache:"no-store",headers:{Authorization:"Bearer "+S.token,Accept:"application/vnd.github+json"}});
+async function put(path,c,msg,sha){const r=await gh(path,{method:"PUT",body:JSON.stringify({message:msg,content:c,sha})});if(!r.ok)throw new Error(`${path} を保存できません（${r.status}）。リポジトリ名とトークンを確認してください。`);return r.json()}
+async function del(path,sha,msg){const r=await gh(path,{method:"DELETE",body:JSON.stringify({message:msg,sha})});if(!r.ok)throw new Error(`${path} を削除できません（${r.status}）。`)}
 async function shrink(f){const bm=await createImageBitmap(f),k=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
   c.width=bm.width*k;c.height=bm.height*k;c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82).split(",")[1]}
+let act=null,actSha=null;
+async function loadAct(){act=null;if(!S.repo||!S.token)return;const r=await gh("data/active.json?t="+Date.now());
+  if(r.status===404)return;if(!r.ok)throw new Error(`作業状態を確認できません（${r.status}）。リポジトリ名とトークンを確認してください。`);
+  const g=await r.json();actSha=g.sha;act=JSON.parse(unb64(g.content))}
+async function mark(data,msg){const j=await put("data/active.json",b64(JSON.stringify(data)),msg,actSha);actSha=j.content.sha;return j.commit}
+function render(){
+  $("tbtn").hidden=!!act;
+  if(!act){$("tstat").textContent="作業していません。";$("go").textContent="手入力で保存して公開する"}
+  else{if(act.project&&!$("project").value)$("project").value=act.project;
+    if(!act.end){const m=Math.max(0,Math.round((Date.now()-new Date(act.start))/60000));
+      $("tstat").textContent=`作業中：${act.project}（${hm(new Date(act.start))}に開始、${m}分経過）`;$("go").textContent="作業を終了して保存して公開する"}
+    else{$("tstat").textContent="終了済みで、まだ保存されていない作業があります。";$("go").textContent="保存して公開する"}}}
+async function init(){try{await loadAct();render()}catch(e){$("tstat").textContent="状態を確認できません。";say(e.message,"err")}}
+setInterval(()=>{if(act&&!act.end)render()},30000);
 (async()=>{try{const i=await (await fetch("data/index.json",{cache:"no-cache"})).json();
   const ps=new Set(await Promise.all(i.reports.map(f=>fetch("data/reports/"+f+".json").then(r=>r.json()).then(r=>r.project))));
   ps.forEach(p=>{const o=document.createElement("option");o.value=p;$("plist").append(o)})}catch(e){}})();
+if(S.token)init();else{$("tstat").textContent="先に保存先を設定してください。";}
+$("tbtn").onclick=async()=>{
+  try{need();const p=$("project").value.trim();if(!p)throw new Error("プロジェクトを入力してから開始してください。");
+    $("tbtn").disabled=true;say("開始を記録中…");await loadAct();if(act)throw new Error("すでに作業中の記録があります。");
+    const c=await mark({project:p},"作業開始 "+p);act={project:p,start:c.author.date,startSha:c.sha};
+    await mark(act,"開始時刻を記録");render();say("開始を記録しました。作業が終わったら、内容を書いて「終了して保存」を押してください。","good")
+  }catch(e){say(e.message,"err")}$("tbtn").disabled=false};
 $("go").onclick=async()=>{
-  const r={date:$("date").value,start:$("start").value,end:$("end").value,minutes:mins(),project:$("project").value.trim(),content:$("content").value.trim(),feeling:$("feeling").value.trim()};
-  if(!S.repo||!S.token)return say("先に「保存先の設定」を入力してください。","err");
-  if(!r.date||!r.minutes||!r.project||!r.content)return say("日付、開始・終了時刻、プロジェクト、作業内容は必須です。","err");
-  $("go").disabled=true;say("保存中…");
-  try{
+  try{need();const project=$("project").value.trim(),content=$("content").value.trim();
+    if(!project)throw new Error("プロジェクトは必須です。");
+    $("go").disabled=true;say("保存中…");let r;
+    if(act){
+      if(!act.end){const c=await mark({...act,ending:true},"作業終了");act={...act,end:c.author.date,endSha:c.sha};await mark(act,"終了時刻を記録")}
+      const s=new Date(act.start),e=new Date(act.end);
+      r={date:ymd(s),start:hm(s),end:hm(e),minutes:Math.max(1,Math.round((e-s)/60000)),project,source:"timer",startSha:act.startSha,endSha:act.endSha}
+    }else{
+      r={date:$("date").value,start:$("start").value,end:$("end").value,minutes:mins(),project,source:"manual"};
+      if(!r.date||!r.minutes)throw new Error("手入力のときは、日付と開始・終了時刻が必要です。")}
+    r.content=content;r.feeling=$("feeling").value.trim();
     const id=r.date+"_"+r.start.replace(":","");
     if($("image").files[0]){r.image="images/"+id+".jpg";await put(r.image,await shrink($("image").files[0]),"画像 "+id)}
     await put("data/reports/"+id+".json",b64(JSON.stringify(r,null,1)),"日報 "+id);
-    const g=await (await gh("data/index.json?t="+Date.now())).json();
-    const idx=JSON.parse(decodeURIComponent(escape(atob(g.content.replace(/\n/g,"")))));
+    const g=await (await gh("data/index.json?t="+Date.now())).json(),idx=JSON.parse(unb64(g.content));
     if(!idx.reports.includes(id))idx.reports.push(id);
     await put("data/index.json",b64(JSON.stringify(idx,null,1)),"目次を更新 "+id,g.sha);
-    say("保存しました。公開ページへの反映には1〜2分かかります。","good");
-  }catch(e){say(e.message,"err")}
-  $("go").disabled=false};
+    if(act){await del("data/active.json",actSha,"作業記録を保存 "+id);act=null;actSha=null}
+    render();say("保存しました。公開ページへの反映には1〜2分かかります。","good");
+  }catch(e){say(e.message,"err")}$("go").disabled=false};

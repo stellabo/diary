@@ -36,10 +36,13 @@ $("go").onclick=async()=>{
       if(cur.source==="timer")r.edited={at:new Date().toISOString(),original:cur.edited?cur.edited.original:{date:cur.date,start:cur.start,end:cur.end,minutes:cur.minutes}};
       r.date=d;r.start=s;r.end=e;r.minutes=mins()}
     const f=$("image").files[0];
-    if(f){const path=r.image||"images/"+id+".jpg",x=await gh(path+"?t="+Date.now());
-      await put(path,await shrink(f),"画像を差し替え "+id,x.ok?(await x.json()).sha:undefined);r.image=path}
+    let oldImg=null;
+    if(f){oldImg=r.image||null;const path="images/"+id+"-"+Date.now().toString(36)+".jpg";
+      await put(path,await shrink(f),"画像を差し替え "+id);r.image=path}
     const j=await put("data/reports/"+id+".json",b64(JSON.stringify(r,null,1)),"日報を編集 "+id,sha);
     sha=j.content.sha;cur=r;$("image").value="";
+    if(oldImg&&oldImg!==r.image){try{const x=await gh(oldImg+"?t="+Date.now());
+      if(x.ok)await gh(oldImg,{method:"DELETE",body:JSON.stringify({message:"古い画像を削除 "+id,sha:(await x.json()).sha})})}catch(e){}}
     $("info").textContent=r.source==="timer"?"ボタンで記録した日報です。":"手入力の日報です。";
     say("保存しました。公開ページへの反映には1〜2分かかります。","good");
   }catch(e){say(e.message,"err")}$("go").disabled=false};

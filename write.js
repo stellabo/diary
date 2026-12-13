@@ -30,8 +30,10 @@ function render(){
     else{$("tstat").textContent="終了済みで、まだ保存されていない作業があります。";$("go").textContent="保存して公開する"}}}
 async function init(){try{await loadAct();render()}catch(e){$("tstat").textContent="状態を確認できません。";say(e.message,"err")}}
 setInterval(()=>{if(act&&!act.end)render()},30000);
+let known=null;
 (async()=>{try{const i=await (await fetch("data/index.json",{cache:"no-cache"})).json();
-  const ps=new Set(await Promise.all(i.reports.map(f=>fetch("data/reports/"+f+".json").then(r=>r.json()).then(r=>r.project))));
+  const list=await Promise.all(i.reports.map(f=>fetch("data/reports/"+f+".json",{cache:"no-cache"}).then(r=>r.json())));known=list;
+  const ps=new Set(list.map(r=>r.project));
   ps.forEach(p=>{const o=document.createElement("option");o.value=p;$("plist").append(o)})}catch(e){}})();
 if(S.token)init();else{$("tstat").textContent="先に保存先を設定してください。";}
 $("tbtn").onclick=async()=>{
@@ -60,4 +62,5 @@ $("go").onclick=async()=>{
     await put("data/index.json",b64(JSON.stringify(idx,null,1)),"目次を更新 "+id,g.sha);
     if(act){await del("data/active.json",actSha,"作業記録を保存 "+id);act=null;actSha=null}
     render();say("保存しました。公開ページへの反映には1〜2分かかります。","good");
+    try{if(known){const rest=known.filter(x=>x.date+"_"+x.start.replace(":","")!==id);Game.afterSave(rest,rest.concat([r]));known=rest.concat([r])}}catch(e){console.error(e)}
   }catch(e){say(e.message,"err")}$("go").disabled=false};

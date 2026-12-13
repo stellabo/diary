@@ -21,6 +21,7 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
       if(r.feeling)e.append(el("div","meta","日常で感じたこと"),el("p","",r.feeling));
       $("entries").append(e)});
     if(!rs.length)$("entries").append(el("p","muted","まだ日報がありません。「日報を書く」から最初の1件を書きましょう。"));
+    try{Game.init(rs)}catch(e){console.error(e)}
     if(idx.summaries.length){$("summaries").textContent="";
       for(const k of [...idx.summaries].sort().reverse()){
         const s=await (await fetch("data/summaries/"+k+".json",{cache:"no-cache"})).json();

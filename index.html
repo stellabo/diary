@@ -4,7 +4,14 @@
 <main>
 <h1>累計作業時間</h1><div class="total" id="total">…</div><p class="muted" id="sub"></p>
 <div class="stats" id="stats"></div>
+<h2>ロボットの成長</h2>
+<div class="game"><div id="robot" class="robotbox"></div>
+<div><div class="lvrow"><b id="lv" class="lv"></b><span class="muted" id="expnote"></span></div>
+<div class="bar" id="barwrap" role="progressbar" aria-label="次のレベルまでの経験値"><i id="expbar"></i></div>
+<p id="streak" class="gline"></p><p id="ticketnote" class="muted"></p><p id="nextgoal" class="muted"></p></div></div>
+<h2>スタンプカード</h2><div id="cal"></div>
+<p class="muted">緑の丸は日報を書いた日、点線の丸はお休み券を使った日です。お休み券は、日報を書かなかった日に月2枚まで自動で使われ、連続が途切れません。経験値は、作業1分で1EXP、日報を書いた日は＋30EXPです。</p>
 <h2>プロジェクト別</h2><table id="byProject"></table>
 <h2>週報・月報</h2><div id="summaries"><p class="muted">まだありません。Claudeに「今週の週報を作って」と頼むと、ここに表示されます。</p></div>
 <h2>日報</h2><div id="entries"></div>
-</main><script src="app.js"></script></body></html>
+</main><script src="game.js"></script><script src="app.js"></script></body></html>

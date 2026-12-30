@@ -39,5 +39,6 @@ const setTime=(id,v)=>{const a=/^(\d\d):(\d\d)$/.exec(v||""),m=document.getEleme
   /* 10分刻みでない時刻（以前に別の方法で入れたもの）も、そのまま残せるように、選択肢に足す */
   if(a&&![...m.options].some(o=>o.value===a[2])){const o=document.createElement("option");o.value=a[2];o.textContent=a[2];m.append(o);[...m.options].filter(x=>x.value).sort((p,q)=>p.value-q.value).forEach(x=>m.append(x))}
   document.getElementById(id+"_h").value=a?a[1]:"";m.value=a?a[2]:""};
-window.DU={mountTime,getTime,setTime,GOAL_DAYS,weekKey,todayStr,normTime,sleepMin,fmtDur,isGoalDay:()=>GOAL_DAYS.includes(new Date().getDay())};
+const addDays=(s,n)=>ds(dn(s)+n);
+window.DU={addDays,mountTime,getTime,setTime,GOAL_DAYS,weekKey,todayStr,normTime,sleepMin,fmtDur,isGoalDay:()=>GOAL_DAYS.includes(new Date().getDay())};
 })();

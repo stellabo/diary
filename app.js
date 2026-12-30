@@ -17,8 +17,12 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
     Object.entries(bp).sort((a,b)=>b[1]-a[1]).forEach(([p,m])=>{const tr=el("tr");tr.append(el("td","",p),el("td","",hm(m)));$("byProject").append(tr)});
     rs.forEach(r=>{const e=el("div","entry");
       e.append(el("h3","date",r.date),el("div","meta",`${r.start}〜${r.end}（${hm(r.minutes)}）  ${r.source==="timer"?"ボタン記録":"手入力"}`),el("div","tag",r.project));
-      if(r.wake||r.sleep){const sm=r.wake&&r.sleep?DU.sleepMin(r.wake,r.sleep):null;
-        e.append(el("div","meta",[r.wake?"起床 "+r.wake:"",r.sleep?"就寝 "+r.sleep:""].filter(Boolean).join(" ／ ")+(sm?`（睡眠 ${DU.fmtDur(sm)}）`:"")))}
+      if(r.wake||r.sleep){
+        /* 就寝が起床以降の時刻なら前日の夜、早朝（起床より前）なら当日として、日付を付ける */
+        const md=s=>s.slice(5).replace("-","/"),sd=r.sleep&&r.wake&&r.sleep<r.wake?r.date:DU.addDays(r.date,-1);
+        const sm=r.wake&&r.sleep?DU.sleepMin(r.wake,r.sleep):null;
+        const t=[r.sleep?`就寝 ${md(sd)} ${r.sleep}`:"",r.wake?`起床 ${md(r.date)} ${r.wake}`:""].filter(Boolean).join(" 〜 ");
+        e.append(el("div","meta",t+(sm?`（睡眠 ${DU.fmtDur(sm)}）`:"")))}
       if(r.image){const i=el("img");i.src=r.image;i.alt=r.project+"の写真";i.loading="lazy";e.append(i)}
       if(r.edited)e.append(el("div","meta badge",`修正済み（元：${r.edited.original.date} ${r.edited.original.start}〜${r.edited.original.end}）`));e.append(r.content?el("p","",r.content):el("p","muted","未記入（後で追記します）"));
       const gl=goals[DU.weekKey(r.date)];

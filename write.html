@@ -14,8 +14,12 @@
 <label for="date">日付</label><input id="date" type="date">
 <div class="row"><div><label for="start">開始時刻</label><input id="start" type="time"></div><div><label for="end">終了時刻</label><input id="end" type="time"></div></div>
 <p class="muted" id="dur"></p></details>
+<div class="row life"><div><label for="wake_h">起床時間（24時間表記）</label><div id="wake" data-label="起床時間"></div></div><div><label for="sleep_h">就寝時間（昨夜寝た時刻）</label><div id="sleep" data-label="就寝時間"></div></div></div>
+<p class="muted" id="sleepnote"></p>
 <label for="content">今日やった創作作業（後で書くなら空のままで可）</label><textarea id="content"></textarea>
-<label for="feeling">日常で感じたこと</label><textarea id="feeling"></textarea>
+<div class="goalbox"><label for="goal">今週の目標</label><textarea id="goal" readonly></textarea>
+<p class="muted" id="goalnote">読み込み中…</p><button class="sub" id="goalbtn" type="button" hidden>今週の目標を確定する</button></div>
+<label for="feeling">目標に対する所感</label><textarea id="feeling"></textarea>
 <label for="image">画像（1枚）</label><input id="image" type="file" accept="image/*">
 <button id="go" type="button">手入力で保存して公開する</button><div id="msg" role="status"></div>
-</main><script src="game.js"></script><script src="write.js"></script></body></html>
+</main><script src="common.js"></script><script src="game.js"></script><script src="write.js"></script></body></html>

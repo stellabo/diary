@@ -10,9 +10,12 @@
 <label for="project">プロジェクト</label><input id="project">
 <div class="row"><div><label for="date">日付</label><input id="date" type="date"></div><div><label for="start">開始</label><input id="start" type="time"></div><div><label for="end">終了</label><input id="end" type="time"></div></div>
 <p class="muted" id="dur"></p><p class="muted" id="tnote"></p>
+<div class="row life"><div><label for="wake_h">起床時間（24時間表記）</label><div id="wake" data-label="起床時間"></div></div><div><label for="sleep_h">就寝時間（昨夜寝た時刻）</label><div id="sleep" data-label="就寝時間"></div></div></div>
+<p class="muted" id="sleepnote"></p>
 <label for="content">作業内容</label><textarea id="content"></textarea>
-<label for="feeling">日常で感じたこと</label><textarea id="feeling"></textarea>
+<div class="goalbox"><label for="goal">今週の目標（月曜日に設定済みのもの。ここでは変更できません）</label><textarea id="goal" readonly></textarea></div>
+<label for="feeling">目標に対する所感</label><textarea id="feeling"></textarea>
 <label for="image">画像を差し替える（任意）</label><input id="image" type="file" accept="image/*">
 <button id="go" type="button">変更を保存する</button></form>
 <div id="msg" role="status"></div>
-</main><script src="edit.js"></script></body></html>
+</main><script src="common.js"></script><script src="edit.js"></script></body></html>

@@ -6,6 +6,7 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
   try{
     const idx=await (await fetch("data/index.json",{cache:"no-cache"})).json();
     const rs=(await Promise.all(idx.reports.map(f=>fetch("data/reports/"+f+".json",{cache:"no-cache"}).then(r=>r.json())))).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
+    let goals={};try{const g=await fetch("data/goals.json",{cache:"no-cache"});if(g.ok)goals=(await g.json()).goals||{}}catch(e){}
     const sum=l=>l.reduce((s,r)=>s+r.minutes,0);
     const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
     const wk=sum(rs.filter(r=>r.date>=ymd(mon))),mo=sum(rs.filter(r=>r.date.startsWith(ymd(now).slice(0,7))));
@@ -16,9 +17,13 @@ const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
     Object.entries(bp).sort((a,b)=>b[1]-a[1]).forEach(([p,m])=>{const tr=el("tr");tr.append(el("td","",p),el("td","",hm(m)));$("byProject").append(tr)});
     rs.forEach(r=>{const e=el("div","entry");
       e.append(el("h3","date",r.date),el("div","meta",`${r.start}〜${r.end}（${hm(r.minutes)}）  ${r.source==="timer"?"ボタン記録":"手入力"}`),el("div","tag",r.project));
+      if(r.wake||r.sleep){const sm=r.wake&&r.sleep?DU.sleepMin(r.wake,r.sleep):null;
+        e.append(el("div","meta",[r.wake?"起床 "+r.wake:"",r.sleep?"就寝 "+r.sleep:""].filter(Boolean).join(" ／ ")+(sm?`（睡眠 ${DU.fmtDur(sm)}）`:"")))}
       if(r.image){const i=el("img");i.src=r.image;i.alt=r.project+"の写真";i.loading="lazy";e.append(i)}
       if(r.edited)e.append(el("div","meta badge",`修正済み（元：${r.edited.original.date} ${r.edited.original.start}〜${r.edited.original.end}）`));e.append(r.content?el("p","",r.content):el("p","muted","未記入（後で追記します）"));
-      if(r.feeling)e.append(el("div","meta","日常で感じたこと"),el("p","",r.feeling));
+      const gl=goals[DU.weekKey(r.date)];
+      if(gl)e.append(el("div","meta","今週の目標"),el("p","goal",gl));
+      if(r.feeling)e.append(el("div","meta","目標に対する所感"),el("p","",r.feeling));
       $("entries").append(e)});
     if(!rs.length)$("entries").append(el("p","muted","まだ日報がありません。「日報を書く」から最初の1件を書きましょう。"));
     try{Game.init(rs)}catch(e){console.error(e)}

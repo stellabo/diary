@@ -9,6 +9,12 @@ async function shrink(f){const bm=await createImageBitmap(f),k=Math.min(1,1400/M
   c.width=bm.width*k;c.height=bm.height*k;c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82).split(",")[1]}
 const mins=()=>{const[a,b]=[$("start").value,$("end").value];if(!a||!b)return 0;const f=t=>+t.slice(0,2)*60+ +t.slice(3);let d=f(b)-f(a);if(d<=0)d+=1440;return d};
 $("start").oninput=$("end").oninput=()=>$("dur").textContent=mins()?`作業時間：${Math.floor(mins()/60)}時間${mins()%60}分`:"";
+const sl=()=>{const a=DU.getTime("wake"),b=DU.getTime("sleep"),m=a&&b?DU.sleepMin(a,b):null;$("sleepnote").textContent=m?"睡眠時間："+DU.fmtDur(m):""};
+DU.mountTime("wake",sl);DU.mountTime("sleep",sl);
+let goals={};
+(async()=>{try{if(S.repo&&S.token){const r=await gh("data/goals.json?t="+Date.now());if(r.ok)goals=JSON.parse(unb64((await r.json()).content)).goals||{}}}catch(e){}})();
+const showGoal=()=>{const d=$("date").value;$("goal").value=(d&&goals[DU.weekKey(d)])||"";$("goal").placeholder="この週の目標は設定されていません"};
+$("date").onchange=showGoal;
 let cur=null,sha=null,id=null;
 (async()=>{
   if(!S.repo||!S.token)return say("先に「日報を書く」ページで保存先を設定してください。","err");
@@ -22,6 +28,7 @@ $("pick").onchange=async()=>{
   try{const r=await gh("data/reports/"+id+".json?t="+Date.now());if(!r.ok)throw new Error(`日報を読み込めません（${r.status}）。`);
     const g=await r.json();sha=g.sha;cur=JSON.parse(unb64(g.content));
     for(const k of ["project","date","start","end","content","feeling"])$(k).value=cur[k]||"";
+    DU.setTime("wake",cur.wake);DU.setTime("sleep",cur.sleep);sl();showGoal();
     $("start").oninput();
     $("info").textContent=cur.source==="timer"?"ボタンで記録した日報です。":"手入力の日報です。";
     $("tnote").textContent=cur.source==="timer"?"時刻を変えると「修正済み」と表示され、元の時刻も残ります。":"";
@@ -29,6 +36,8 @@ $("pick").onchange=async()=>{
 $("go").onclick=async()=>{
   try{$("go").disabled=true;say("保存中…");
     const r={...cur};r.project=$("project").value.trim();r.content=$("content").value.trim();r.feeling=$("feeling").value.trim();
+    const wake=DU.getTime("wake"),sleep=DU.getTime("sleep");
+    if(wake)r.wake=wake;else delete r.wake;if(sleep)r.sleep=sleep;else delete r.sleep;
     if(!r.project)throw new Error("プロジェクトは必須です。");
     const d=$("date").value,s=$("start").value,e=$("end").value;
     if(!d||!mins())throw new Error("日付と開始・終了時刻を入れてください。");

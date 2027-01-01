@@ -1,0 +1,15 @@
+{
+ "date": "2027-01-01",
+ "start": "13:08",
+ "end": "17:19",
+ "minutes": 252,
+ "project": "ゲブラ",
+ "source": "timer",
+ "startSha": "fde95442a2a274d4a7938cd8f0740675b89c49ad",
+ "endSha": "6eb3286efe07cc700ae56eb12880853251a559f6",
+ "wake": "08:40",
+ "sleep": "01:30",
+ "content": "バックパックのバッテリー格納部の詳細設計",
+ "feeling": "課題：設計作業の地中で詰まると注意力が散漫になる",
+ "image": "images/2027-01-01_1308.jpg"
+}

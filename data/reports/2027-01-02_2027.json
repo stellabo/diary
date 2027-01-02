@@ -1,0 +1,14 @@
+{
+ "date": "2027-01-02",
+ "start": "20:27",
+ "end": "21:26",
+ "minutes": 59,
+ "project": "その他",
+ "source": "timer",
+ "startSha": "cf41303e7d426488ecabceaeb4457bdfd09ff586",
+ "endSha": "c66635f78f325023a693e65224df92907944812b",
+ "wake": "08:00",
+ "sleep": "01:00",
+ "content": "",
+ "feeling": ""
+}
